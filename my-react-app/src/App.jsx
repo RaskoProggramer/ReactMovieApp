@@ -2,11 +2,16 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import Search from './components/search'
 import Spinner from './components/Spinner.jsx'
+<<<<<<< HEAD
 import MovieCard from './components/MovieCard.jsx'
 import { useDebounce } from 'react-use'
+=======
+import { Query } from 'appwrite';
+import { updateSearchCount } from '../appwrite.js';
+>>>>>>> 2c5f199cd9c083c1cf000c7dd3cffbbd66f2b23f
 
 const API_BASE_URL = 'https://api.themoviedb.org/3';
-const API_KEY = import.meta.env.VITE_TMBD_API_KEY;
+const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
 const options = {
   method: 'GET',
@@ -31,11 +36,17 @@ const App = () => {
   setIsLoading(true);
   setErrorMessage('');
   try {
+<<<<<<< HEAD
     const endPoint = query ?
     `${API_BASE_URL}/search/movie?query=${encodeURIComponent(query)}`
     :`${API_BASE_URL}/discover/movie?sort_by=popularity.dec`;
+=======
+    const endpoint = query
+        ? `${API_BASE_URL}/search/movie?query=${encodeURIComponent(query)}`
+        : `${API_BASE_URL}/discover/movie?sort_by=popularity.desc`;
+>>>>>>> 2c5f199cd9c083c1cf000c7dd3cffbbd66f2b23f
 
-    const response = await fetch(endPoint, options);
+    const response = await fetch(endpoint, options);
     if(!response.ok){
       throw new Error(`failed to fetch movie`);
     }
@@ -47,6 +58,10 @@ const App = () => {
       return;
     }
     setMovieList(data.results || []);
+
+    if (query && data.results.length > 0){
+      await updateSearchCount(query, data.results[0]);
+    }
   } catch (error) {
     console.log(`Error Fetching Movie : ${error}`);
     setErrorMessage(`Error fetching Movie, Please try Again`);
