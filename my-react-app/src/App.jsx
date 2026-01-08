@@ -3,6 +3,7 @@ import './App.css'
 import Search from './components/search'
 import Spinner from './components/Spinner.jsx'
 import MovieCard from './components/MovieCard.jsx'
+import { useDebounce } from 'react-use'
 
 const API_BASE_URL = 'https://api.themoviedb.org/3';
 const API_KEY = import.meta.env.VITE_TMBD_API_KEY;
@@ -18,17 +19,21 @@ const options = {
 
 
 const App = () => {
-  const [searhTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [movieList, setMovieList] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
 
+  useDebounce(() => setDebouncedSearchTerm(searchTerm), 500, [searchTerm])
 
-  const fetchMovies = async () => {
+  const fetchMovies = async (query = '') => {
   setIsLoading(true);
   setErrorMessage('');
   try {
-    const endPoint = `${API_BASE_URL}/discover/movie?sort_by=popularity.dec`;
+    const endPoint = query ?
+    `${API_BASE_URL}/search/movie?query=${encodeURIComponent(query)}`
+    :`${API_BASE_URL}/discover/movie?sort_by=popularity.dec`;
 
     const response = await fetch(endPoint, options);
     if(!response.ok){
@@ -41,7 +46,6 @@ const App = () => {
       setMovieList([]);
       return;
     }
-    console.log(data)
     setMovieList(data.results || []);
   } catch (error) {
     console.log(`Error Fetching Movie : ${error}`);
@@ -52,8 +56,8 @@ const App = () => {
 }
 
   useEffect(() => {
-    fetchMovies();
-  }, []);
+    fetchMovies(debouncedSearchTerm);
+  }, [debouncedSearchTerm]);
 
   return (
     <main>
@@ -62,7 +66,7 @@ const App = () => {
         <header>
             <img src='/hero-img.png' alt='Banner'></img>
           <h1>Find <span className='text-gradient'>Movies</span> You'll Enjoy Without Hassle</h1>
-          <Search searhTerm={searhTerm} setSearchTerm={setSearchTerm}/>
+          <Search searchTerm={searchTerm} setSearchTerm={setSearchTerm}/>
         </header>
         <section className='all-movies'>
           <h2 className="mt-10" >All Movies</h2>
